@@ -1,5 +1,20 @@
 # SPEEDO status
 
+## 2026-12-18 · User confirmed matching page FPS
+
+After the fractional-MPH needle change, the user reports “fps now matches boost”.
+Record this as a user-observed pass for the MAIN/BOOST FPS disparity. The prior
+reported baseline was MAIN 50 FPS / 30% CPU versus BOOST 100 FPS / 30% CPU.
+The user did not provide a new exact FPS value, post-change CPU reading,
+measurement duration or flashed image hash; do not infer these.
+
+The published change was 1a1046fbda37e3ff4a813526067514c509ceb55b.
+The result is consistent with the unequal needle-update precision identified
+in source. It does not establish maximum rendering throughput or live-data
+performance. No additional firmware changes, build, flash or hardware session
+were performed by this agent. Keep the fractional needle and integer digits as
+the accepted demo behavior. No merge to main has been performed.
+
 ## 2026-12-18 · Fractional MPH needle motion
 
 User authorized smoother MPH needle motion after reporting MAIN 50 FPS / 30% CPU
