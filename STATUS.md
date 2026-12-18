@@ -1,5 +1,20 @@
 # SPEEDO status
 
+## 2026-12-18 · User reported demo visual pass
+
+The user flashed the cleanup build and reported “initial flash looks good in
+demo”, then confirmed “looks good” after the requested MAIN/BOOST review.
+Record this as a user-reported visual acceptance of the cleanup demo.
+
+The published code revision at handoff was
+64618b88059e63ed184cea51ef9782b54fd05aa5. The exact flashed binary/hash, build
+log, observation duration and measured FPS/CPU values were not supplied.
+No new automated build or hardware session was performed by this agent.
+Live Gateway inputs remain unimplemented. No merge to main is recorded here.
+
+Next: retain this accepted visual baseline while preparing the separately
+reviewed Gateway receiver. Record quantitative performance when available.
+
 ## 2026-12-18 · Display cleanup for Gateway integration
 
 Branch: `feature/speedo-cleanup`. Baseline: main
