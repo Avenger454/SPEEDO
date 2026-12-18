@@ -11,7 +11,10 @@ int main(void){
  /* Compare every millisecond through both page cycles and rollover. */
  for(unsigned ms=0;ms<=120000;ms++){
  test_now=(int64_t)ms*1000;gauge_timer(NULL);
- int mph=test_speed,page=test_page;float pressure=test_pressure;double trip=test_trip,odo=test_odo;
+ int mph=test_speed,page=test_page;float fractional_mph=test_mph_input;float pressure=test_pressure;double trip=test_trip,odo=test_odo;
+ /* New input preserves fractional MPH; old digits/pages/pressure remain identical. */
+ unsigned phase=ms%30000u;unsigned ramp=phase<=15000u?phase:30000u-phase;
+ assert(fabsf(fractional_mph-ramp*(80.0f/15000.0f))<0.00001f);
  baseline_timer(NULL);
  assert(mph==test_speed&&page==test_page&&pressure==test_pressure&&trip==test_trip&&odo==test_odo);
  }

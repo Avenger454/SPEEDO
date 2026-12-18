@@ -9,7 +9,8 @@ The frozen `Avenger454/Base-4Inch` repository is not changed.
 
 `GAUGE_DEMO_MODE=1` remains enabled in `main/main.c`:
 
-- Speed sweeps 0 to 80 to 0 over 30 seconds.
+- Speed sweeps 0 to 80 to 0 over 30 seconds. The MAIN needle uses fractional
+  MPH; the central readout retains nearest-integer MPH and unchanged-text skips.
 - MAIN and BOOST pages alternate every 30 seconds.
 - Pressure sweeps -20 inHg vacuum to +20 PSI boost and back.
 - MAIN shows example Trip A 123.4 mi and odometer 004532 mi.
@@ -46,7 +47,10 @@ python tests/run_host_tests.py
 
 Requires a host C compiler (`CC`, default `cc`). Compares the current demo
 callback against the previous active callback from main `0445205` at 120001
-timestamps and checks startup configuration with fake BSP/LVGL calls. It does
+timestamps: digital MPH, page, pressure and distance values are preserved while
+needle input retains fractional MPH. A second harness compiles the actual
+renderer speed setter against fake LVGL calls and checks rounding, fractional
+motion, clamping and page restoration. Startup configuration is also checked. It does
 not render the screen or replace an ESP-IDF build or hardware validation.
 
 ## Removed early architecture

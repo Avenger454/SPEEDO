@@ -24,7 +24,7 @@ typedef struct {
 } speedo_page_widgets_t;
 static speedo_page_widgets_t pages[2];
 static ui_speedo_page_t active_page = UI_SPEEDO_PAGE_MAIN;
-static int current_mph;
+static float current_mph;
 static float current_pressure_psi;
 static int last_pressure_tenth = -9999;
 static int last_speed = -1;
@@ -270,20 +270,28 @@ static void set_needle_angle(float angle)
 }
 
 
-void ui_speedo_set_speed(int mph)
+void ui_speedo_set_speed(float mph)
 {
-    if(mph < 0) mph = 0;
+    if(!isfinite(mph) || mph < 0) mph = 0;
     if(mph > 999) mph = 999;
     current_mph = mph;
-    if(!ui_label_mph_value || !ui_rpm_arc || mph == last_speed) return;
-    last_speed = mph;
-    lv_label_set_text_fmt(ui_label_mph_value, "%d", mph);
-    lv_obj_center(ui_label_mph_value);
+    if(!ui_label_mph_value || !ui_rpm_arc) return;
+
+    /* Text and needle have different precision. Do not gate fractional needle
+     * motion on the integer central readout. Geometry caching below still
+     * suppresses redraws when the rounded pixel endpoints are unchanged. */
+    int rounded_mph = (int)(mph + 0.5f);
+    if(rounded_mph != last_speed) {
+        last_speed = rounded_mph;
+        lv_label_set_text_fmt(ui_label_mph_value, "%d", rounded_mph);
+        lv_obj_center(ui_label_mph_value);
+    }
     if(active_page == UI_SPEEDO_PAGE_MAIN) {
-        int capped = mph > 80 ? 80 : mph;
+        float capped = mph > 80 ? 80 : mph;
         set_needle_angle(150.0f + capped * 3.0f);
     }
 }
+
 
 void ui_speedo_set_pressure(float gauge_psi)
 {

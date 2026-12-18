@@ -34,7 +34,8 @@ typedef enum {
 /* Page and value setters must be called from LVGL context. */
 void ui_speedo_set_page(ui_speedo_page_t page);
 void ui_speedo_set_pressure(float gauge_psi);
-void ui_speedo_set_speed(int mph);
+/* Fractional MPH drives the needle; central digits remain rounded integers. */
+void ui_speedo_set_speed(float mph);
 void ui_speedo_set_distances(double trip_miles, double odo_miles);
 
 // CUSTOM VARIABLES

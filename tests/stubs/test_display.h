@@ -13,10 +13,11 @@ static int64_t test_now;
 static int test_speed,test_page,test_timer_ms,test_delay,test_brightness,test_ui_calls,test_off_calls;
 static float test_pressure;
 static double test_trip,test_odo;
+static float test_mph_input;
 static bsp_display_cfg_t test_cfg;
 static inline int64_t esp_timer_get_time(void){return test_now;}
 static inline void ui_speedo_set_page(ui_speedo_page_t p){test_page=p;}
-static inline void ui_speedo_set_speed(int v){test_speed=v;}
+static inline void ui_speedo_set_speed(float v){test_mph_input=v;test_speed=(int)(v+0.5f);}
 static inline void ui_speedo_set_pressure(float v){test_pressure=v;}
 static inline void ui_speedo_set_distances(double a,double b){test_trip=a;test_odo=b;}
 static inline void ui_init(void){test_ui_calls++;}

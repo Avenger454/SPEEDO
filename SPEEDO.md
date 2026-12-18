@@ -13,3 +13,8 @@ explicitly rejected at build time.
 
 Build using ESP-IDF 5.5.6. The validated DSI compatibility fix is retained.
 Full firmware build and on-device visual/performance checks are still required.
+
+The MPH needle now uses fractional speed while central digits retain integer
+rounding. Existing needle geometry and pixel-endpoint caching are unchanged.
+Reported pre-change overlay: MAIN 50 FPS / 30% CPU, BOOST 100 FPS / 30% CPU.
+Post-change on-device FPS/CPU and visual checks are pending.

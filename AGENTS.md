@@ -31,3 +31,10 @@ in the configured ESP-IDF environment. Host stubs are not a firmware build or
 visual validation. Do not flash/start hardware without authorization. Coordinate
 future transport definitions with Gateway and DashControl_S3 before integrating.
 Update STATUS.md after significant work with results, omissions and next steps.
+
+## MPH precision
+
+ui_speedo_set_speed takes float MPH. Keep needle precision independent of the
+rounded central digits; do not restore the integer-readout early-return that
+previously limited MAIN demo needle updates. Preserve pixel-endpoint caching
+and test MAIN/BOOST page restoration. Report FPS changes only from measurements.

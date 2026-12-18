@@ -1,5 +1,37 @@
 # SPEEDO status
 
+## 2026-12-18 · Fractional MPH needle motion
+
+User authorized smoother MPH needle motion after reporting MAIN 50 FPS / 30% CPU
+versus BOOST 100 FPS / 30% CPU. This change addresses unequal input precision;
+it does not establish the cause of the overlay difference or claim an FPS gain.
+
+- Demo now passes unrounded floating-point MPH to ui_speedo_set_speed(float).
+- Central digits retain the exact previous nearest-integer rounding and update
+  only when their integer changes. The MAIN needle uses fractional MPH even
+  while those digits stay unchanged; it remains capped at the 80 MPH scale.
+- Retains current fractional MPH on page changes. BOOST still receives speed
+  digits without moving its pressure needle from the speed setter.
+- Existing pixel-endpoint caching and bounded old/new needle invalidation are
+  unchanged. Styling, assets, fonts, scale, 30-second sweeps, 30-second page
+  changes, callback period, display setup and example distances are preserved.
+- Nonfinite/negative MPH is clamped to zero; digital upper limit remains 999.
+
+Verification: host regression passed at 120001 timestamps, preserving old digital
+speed/page/pressure/distance values while checking new fractional speed input.
+A host harness compiles the actual renderer setter and passes fractional motion
+within the same displayed integer, rounding boundaries, needle/digit limits,
+nonfinite input, BOOST isolation, page restoration and unavailable-widget cases.
+The geometry/invalidation function is byte-identical to the prior version.
+Warnings-as-errors tests and git diff --check passed. ESP-IDF is unavailable;
+no firmware build, flash or on-device FPS/CPU measurement was performed.
+
+VS Code next: pull feature/speedo-cleanup, run idf.py build, and test the image
+on the same board/settings under the existing authorization workflow. Compare
+needle smoothness and FPS/CPU on each page over at least two page changes. Keep
+integer readouts and endpoint positions unchanged. Record results before
+claiming that the FPS disparity is fixed. No live Gateway path was added.
+
 ## 2026-12-18 · Demo performance observation and source review
 
 User reports MAIN/MPH approximately 50 FPS at 30% CPU, BOOST approximately

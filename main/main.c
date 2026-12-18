@@ -24,7 +24,7 @@ static void gauge_timer(lv_timer_t *timer)
     // Same slow 30-second sweep as the validated TACH, now 0..80 MPH.
     const uint32_t phase_ms = (uint32_t)((esp_timer_get_time() / 1000) % 30000);
     const uint32_t ramp_ms = phase_ms <= 15000 ? phase_ms : 30000 - phase_ms;
-    ui_speedo_set_speed((int)(ramp_ms * (80.0f / 15000.0f) + 0.5f));
+    ui_speedo_set_speed(ramp_ms * (80.0f / 15000.0f));
     // Sweep -20 inHg vacuum to +20 PSI boost and back, using gauge PSI input.
     float pressure_scale = -20.0f + ramp_ms * (40.0f / 15000.0f);
     ui_speedo_set_pressure(pressure_scale < 0 ? pressure_scale / 2.03602f : pressure_scale);
