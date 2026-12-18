@@ -1,5 +1,32 @@
 # SPEEDO status
 
+## 2026-12-18 · Demo performance observation and source review
+
+User reports MAIN/MPH approximately 50 FPS at 30% CPU, BOOST approximately
+100 FPS at 30% CPU. These are user-observed overlay readings, not a timed
+capture or independent CPU measurement. This supersedes the earlier lack of
+reported FPS/CPU values; exact flashed image and observation duration remain
+unrecorded.
+
+Source finding: main/main.c rounds demo speed to integer MPH before calling
+ui_speedo_set_speed. That setter skips both digital and needle updates until
+integer MPH changes. At 0..80 over 15 seconds this is about 5.33 needle updates/s
+with 3-degree steps. BOOST rounds pressure to tenths and updates independently,
+about 26.67 input steps/s over -20..20 in 15 seconds, with 0.45-degree steps.
+Pixel-coordinate caching can further reduce actual draw updates.
+
+Thus the demos do not have equivalent invalidation workloads. The 2:1 overlay
+difference alone does not establish a rendering bottleneck or a throughput
+regression. Earlier speculation about greater MAIN rendering cost is unproven.
+Static trip/odometer text already skips unchanged values; it is not rewritten
+every timer tick.
+
+Next: independently measure callback, changed needle geometry, invalidated area,
+render/flush timing and actual refresh counts per page at equivalent motion
+rates. A possible follow-up is fractional MPH needle positioning with integer
+central digits retained, but this has NOT been implemented by this review.
+No code, visual, timing, build, flash or hardware changes were made.
+
 ## 2026-12-18 · User reported demo visual pass
 
 The user flashed the cleanup build and reported “initial flash looks good in
