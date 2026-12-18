@@ -14,3 +14,20 @@ Keep demo distances separate from persistent mileage.
 - Prefer this over a moving dash or animated filled arc unless the user requests another style.
 - Preserve bounded old/new needle invalidation, local point coordinates, unchanged-value skips, and static backgrounds.
 - Keep the slow 30-second up/down demo sweep unless requested otherwise.
+
+## Cleanup branch architecture and handoff
+
+Read STATUS.md before work. `feature/speedo-cleanup` is display/demo only.
+Gateway owns vehicle acquisition and accounting; do not restore the removed
+multi-ECU decoder, analog/GPS/tach acquisition, forwarding or local mileage code.
+Live mode is deliberately unimplemented. Keep GAUGE_DEMO_MODE=1 and preserve
+both pages, demo values/timing, all artwork/fonts, DSI wrapper/linker flags,
+BSP and current sdkconfig unless the user explicitly changes that scope.
+The retained tach-named UI compatibility symbols are inert; they are not an
+engine input path. Preserve visual code/assets during this cleanup.
+
+Run `python tests/run_host_tests.py` for demo/startup changes and `idf.py build`
+in the configured ESP-IDF environment. Host stubs are not a firmware build or
+visual validation. Do not flash/start hardware without authorization. Coordinate
+future transport definitions with Gateway and DashControl_S3 before integrating.
+Update STATUS.md after significant work with results, omissions and next steps.

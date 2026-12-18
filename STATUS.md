@@ -1,0 +1,54 @@
+# SPEEDO status
+
+## 2026-12-18 · Display cleanup for Gateway integration
+
+Branch: `feature/speedo-cleanup`. Baseline: main
+`04452051e7666f5de2dbb80cbfeb22f37c5e4036`.
+
+User scope: remove unused/incompatible early-project code, retain every visual
+and the current demo behavior. This is a display-only cleanup, not live-input
+integration. Gateway/CAN-Simulator and the other three gauges are unchanged.
+
+### Implemented
+
+- Reduced main/main.c to display initialization and the existing demo callback.
+- Removed analog/tach/GPS acquisition, inferred gears, legacy direct ECU CAN
+  decoder/autodetection and JSONs, UART forwarding, lap timer and local NVS
+  odometer accumulation/save code. Removed the unused TinyGPSPlus component.
+- Simplified the component build to display sources/assets. Removed generated
+  protocol-list creation, unused legacy component.mk and alternate UI CMake.
+- Demo remains enabled. Disabling its macro produces an explicit build error;
+  there is no silent fallback to obsolete live sensor code.
+- Preserved screen rendering, red needle geometry/optimization, both face files,
+  fonts, boot assets, BSP implementation, display DSI wrapper, linker flags,
+  tracked sdkconfig, sdkconfig.defaults and partition settings.
+- No hardware/peripheral initialization remains except the existing BSP display
+  setup. Demo values cannot update local mileage or Gateway production records.
+
+### Verification
+
+- Host C test passed with warnings as errors: compared old/new demo outputs at
+  120001 millisecond timestamps over two full MAIN/BOOST cycles. Checks page,
+  MPH, pressure, trip and odometer values, sweep endpoints and page rollover.
+- Fake BSP/LVGL test confirms existing buffer configuration, 10 ms callback,
+  backlight-off call, 100 ms delay and 50% brightness.
+- 34 retained visual/BSP/display/config files are byte-identical to baseline.
+  This includes all visual sources and assets; only unused UI CMake was removed.
+- CMake source/asset existence and removal of obsolete build references checked.
+- git diff --check passed.
+- ESP-IDF is not installed here: firmware build NOT run. Host tests do not
+  establish SDK linkage, rendered pixels, FPS, CPU usage or board behavior.
+- No flashing, serial session, physical testing or persistent-record writes.
+
+### VS Code next steps
+
+1. Save local work, fetch and check out feature/speedo-cleanup.
+2. In the configured ESP-IDF 5.5.6 shell, run idf.py build for esp32p4.
+   Keep current sdkconfig, board settings and local port configuration.
+3. After authorized flashing, compare visuals against baseline: MAIN and BOOST
+   pages, slow sweeps, central MPH on both pages, example distances, needles,
+   units, transitions, FPS/CPU overlay and brightness. Observe at least 60 s.
+4. Record build/flash revision, visual findings and performance in this file.
+5. Add the future Gateway receiver separately after coordinating transport,
+   payload, stale-data handling, units and control-page protocol. No gateway
+   receiver or direct simulator compatibility is claimed by this branch.
