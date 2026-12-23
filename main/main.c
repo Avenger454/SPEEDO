@@ -8,22 +8,39 @@
 #include "ui.h"
 #include "esp_timer.h"
 
-/* Default is the validated demo. The opt-in local preview exercises the
- * same normalized values/freshness API a future transport will feed.
- * There is no vehicle acquisition or persistent mileage in either mode. */
+/* Default is the validated demo. Local preview or CAN BENCH is explicitly
+ * selected; neither performs vehicle acquisition or persistent mileage. */
 #ifndef SPEEDO_TELEMETRY_PREVIEW
 #define SPEEDO_TELEMETRY_PREVIEW 0
 #endif
-#if SPEEDO_TELEMETRY_PREVIEW
+#ifndef SPEEDO_CAN_BENCH
+#define SPEEDO_CAN_BENCH 0
+#endif
+#if SPEEDO_CAN_BENCH && SPEEDO_TELEMETRY_PREVIEW
+#error "Choose one SPEEDO source"
+#endif
+#if SPEEDO_CAN_BENCH
+#include "speedo_can.h"
+static int64_t can_bench_start;
+#elif SPEEDO_TELEMETRY_PREVIEW
 #include "speedo_preview.h"
 static speedo_preview_t preview;
 #endif
-#define GAUGE_DEMO_MODE (!SPEEDO_TELEMETRY_PREVIEW)
+#define GAUGE_DEMO_MODE (!SPEEDO_TELEMETRY_PREVIEW && !SPEEDO_CAN_BENCH)
 
 static void gauge_timer(lv_timer_t *timer)
 {
     (void)timer;
-#if SPEEDO_TELEMETRY_PREVIEW
+#if SPEEDO_CAN_BENCH
+    const int64_t now = esp_timer_get_time();
+    speedo_view_t v = speedo_can_poll(now);
+    /* Bench alone alternates pages, fixed MAIN at startup; no remote controls. */
+    ui_speedo_set_page(((now-can_bench_start)/30000000)%2 ? UI_SPEEDO_PAGE_BOOST : UI_SPEEDO_PAGE_MAIN);
+    if(v.valid_mask & SPEEDO_VALID(SPEEDO_SPEED_MPH)) ui_speedo_set_speed((float)v.speed_mph);
+    if(v.valid_mask & SPEEDO_VALID(SPEEDO_PRESSURE_PSI)) ui_speedo_set_pressure((float)v.pressure_psi);
+    ui_speedo_set_distances(v.trip_mi,v.odo_mi);
+    ui_speedo_set_preview_state(v.valid_mask);
+#elif SPEEDO_TELEMETRY_PREVIEW
     speedo_preview_view_t p = speedo_preview_step(&preview, esp_timer_get_time());
     ui_speedo_set_page(p.boost_page ? UI_SPEEDO_PAGE_BOOST : UI_SPEEDO_PAGE_MAIN);
     if(p.view.valid_mask & SPEEDO_VALID(SPEEDO_SPEED_MPH))
@@ -63,8 +80,12 @@ void app_main(void)
     (void)bsp_display_start_with_config(&cfg);
 
     ui_init();
-#if SPEEDO_TELEMETRY_PREVIEW
-    /* No brief valid-looking zero at preview startup. */
+#if SPEEDO_CAN_BENCH
+    (void)speedo_can_init();
+    can_bench_start=esp_timer_get_time();
+#endif
+#if SPEEDO_TELEMETRY_PREVIEW || SPEEDO_CAN_BENCH
+    /* No brief valid-looking zero at bench startup. */
     ui_speedo_set_preview_state(0);
 #endif
     lv_timer_create(gauge_timer, 10, NULL);

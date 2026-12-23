@@ -91,3 +91,16 @@ phase timings, validity assumptions and the outstanding CAN decisions.
 No actual CAN IDs, GPIO assignments, page-control transport or real accounting
 are implemented. Both baseline and preview host tests run via the same
 `python tests/run_host_tests.py`. ESP-IDF and physical visual tests remain pending.
+
+## Dedicated dashboard CAN BENCH (V0.8.2 contract)
+
+Owner-approved assignment: CAN1 Dashboard, CAN2 MS3, CAN3 TurboLamik.
+The [shared contract and two-bus bench procedure](docs/DASH_CAN_082.md)
+records wiring, IDs, source validity, explicit start/stop and safety limits.
+No real vehicle data publishing or control. Existing firmware defaults
+and older branches remain intact. ESP-IDF and physical tests pending.
+
+Build the optional receiver using
+`idf.py -D SPEEDO_TELEMETRY_PREVIEW=OFF -D SPEEDO_CAN_BENCH=ON build`.
+TXD GPIO5, RXD GPIO4 at the XC-family expansion header; verify silkscreen.
+Default demo requires both options OFF.

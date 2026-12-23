@@ -1,4 +1,8 @@
-# SPEEDO telemetry handoff — pre-transport candidate
+# SPEEDO telemetry handoff — historical pre-transport candidate
+
+**Superseded for the isolated bench network by [DASH_CAN_082.md](DASH_CAN_082.md).**
+Owner approved assignments and isolated TX/RX on 2026-12-23. The sections
+below describe the earlier preview-stage proposal, not current CAN behavior.
 
 This document is a coordination proposal, **not an agreed wire protocol**.
 The implementation on `feature/speedo-telemetry` is a local preview of

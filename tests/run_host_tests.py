@@ -33,3 +33,26 @@ with tempfile.TemporaryDirectory() as work:
  exe=work/"test_preview_visibility"
  subprocess.run(flags+["-I",str(work),str(root/"tests/test_preview_visibility.c"),"-o",str(exe)],check=True)
  subprocess.run([str(exe)],check=True)
+
+with tempfile.TemporaryDirectory() as work:
+ exe=pathlib.Path(work)/"test_dash_receiver"
+ subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-I",str(root/"tests/stubs"),"-I",str(root/"main"),str(root/"tests/test_dash_receiver.c"),str(root/"main/speedo_input.c"),str(root/"main/speedo_dash.c"),"-lm","-o",str(exe)],check=True)
+ subprocess.run([str(exe)],check=True)
+
+with tempfile.TemporaryDirectory() as work:
+ exe=pathlib.Path(work)/"test_can_startup"
+ subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-I",str(root/"tests/stubs"),"-I",str(root/"main"),str(root/"tests/test_can_startup.c"),"-o",str(exe)],check=True)
+ subprocess.run([str(exe)],check=True)
+
+import argparse
+parser=argparse.ArgumentParser()
+parser.add_argument("--gateway",type=pathlib.Path)
+parser.add_argument("--simulator",type=pathlib.Path)
+args=parser.parse_args()
+if args.gateway and args.simulator:
+ gateway=args.gateway.resolve()/"main"
+ simulator=args.simulator.resolve()/"main"
+ with tempfile.TemporaryDirectory() as work:
+  exe=pathlib.Path(work)/"test_dash_integration"
+  subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-I",str(root/"main"),"-I",str(gateway),"-I",str(simulator),str(root/"tests/test_dash_integration.c"),str(root/"main/speedo_input.c"),str(root/"main/speedo_dash.c"),str(gateway/"telemetry.c"),str(gateway/"dash_source.c"),"-lm","-o",str(exe)],check=True)
+  subprocess.run([str(exe)],check=True)

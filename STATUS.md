@@ -1,5 +1,38 @@
 # SPEEDO status
 
+## 2026-12-23 · Dedicated dashboard CAN BENCH
+
+Branch `feature/speedo-can` from `c4c2a14ceb56b922dcff90c7b0a89820c05de16e`. Owner approved CAN1 dashboard,
+CAN2 MS3, CAN3 TurboLamik and isolated bench-only transmitter/receiver
+development. [Shared contract](docs/DASH_CAN_082.md) defines dedicated
+standard IDs 0x500/501/502, 500 kbps, mandatory BENCH marker, independent
+validity, per-ID sequence, explicit expiry and two separate bench buses.
+Gateway and Simulator V0.8.2; SPEEDO matching CAN branch.
+Waveshare XC-family official schematic/page 2 PCB layout verifies GPIO4/5
+are on expansion header; preserve historical SPEEDO TX5/RX4, physical
+board/silkscreen still needs local inspection. Previous branches unchanged.
+
+Gateway default listen-only; confirmed temporary CAN1 no-ack single-shot
+bench session stops on command, 120 s deadline, TX failure/timeout/bus
+off, restoring listener if driver permits. CAN2/3 listen-only unchanged.
+Gateway publishes CAN2 fresh MS3 VSS/MAP-minus-baro, and only existing
+SIM trip/odo snapshots. Simulator adds DASH profile and dropout; old
+profiles unchanged. SPEEDO opt-in receive-only build accepts marked bench
+frames, ages independently, discards overflow/backlog, retains approved demo.
+
+Host C regression suites passed, including exact bytes, driver-stub mode
+switching/fault handling, receiver validation/backlog, old demo/profile
+behavior, and pure cross-repo end-to-end integration. Tested file content
+does not establish ESP-IDF compilation or physical timing/throughput.
+No flash, physical traffic, sensor calibration, rendered pixels/FPS,
+saved config, storage format, vehicle tune, control or real mileage change.
+Owner should test the direct simulator-to-SPEEDO path then the isolated
+two-bus Gateway path. Other gauge/control repos reviewed; no active wire
+transport there; no modifications to those repos. The older Drive registry
+still records RS485; contract supersedes it. Future production origin,
+source selection and control/page IDs are explicitly deferred.
+
+
 ## 2026-12-23 · SPEEDO telemetry input preparation
 
 Branch `feature/speedo-telemetry`, from user-accepted cleanup
