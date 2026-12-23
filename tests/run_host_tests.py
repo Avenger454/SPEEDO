@@ -56,3 +56,13 @@ if args.gateway and args.simulator:
   exe=pathlib.Path(work)/"test_dash_integration"
   subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-I",str(root/"main"),"-I",str(gateway),"-I",str(simulator),str(root/"tests/test_dash_integration.c"),str(root/"main/speedo_input.c"),str(root/"main/speedo_dash.c"),str(gateway/"telemetry.c"),str(gateway/"dash_source.c"),"-lm","-o",str(exe)],check=True)
   subprocess.run([str(exe)],check=True)
+
+with tempfile.TemporaryDirectory() as work:
+ exe=pathlib.Path(work)/"test_page_control"
+ subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-I",str(root/"tests/stubs"),"-I",str(root/"main"),str(root/"tests/test_page_control.c"),str(root/"main/speedo_input.c"),str(root/"main/speedo_dash.c"),"-lm","-o",str(exe)],check=True)
+ subprocess.run([str(exe)],check=True)
+
+with tempfile.TemporaryDirectory() as work:
+ exe=pathlib.Path(work)/"test_control_startup"
+ subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-DSPEEDO_CAN_CONTROL_BENCH=1","-I",str(root/"tests/stubs"),"-I",str(root/"main"),str(root/"tests/test_can_startup.c"),"-o",str(exe)],check=True)
+ subprocess.run([str(exe)],check=True)

@@ -40,3 +40,7 @@ endif()
 if(SPEEDO_CAN_BENCH)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE SPEEDO_CAN_BENCH=1)
 endif()
+
+if(SPEEDO_CAN_CONTROL_BENCH)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE SPEEDO_CAN_CONTROL_BENCH=1)
+endif()

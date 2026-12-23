@@ -104,3 +104,10 @@ Build the optional receiver using
 `idf.py -D SPEEDO_TELEMETRY_PREVIEW=OFF -D SPEEDO_CAN_BENCH=ON build`.
 TXD GPIO5, RXD GPIO4 at the XC-family expansion header; verify silkscreen.
 Default demo requires both options OFF.
+
+## Isolated Dash Control page test (new branch)
+
+See [DASH_PAGE_CAN](docs/DASH_PAGE_CAN.md) for CAN wiring, console setup,
+opt-in flags and bench validation. Only SPEEDO ROAD and VAC/BOOST are
+controlled. All other controls are local previews, no real vehicle TX.
+The original preview/demo and standalone SPEEDO CAN bench remain available.

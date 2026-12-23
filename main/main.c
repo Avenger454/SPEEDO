@@ -21,7 +21,9 @@
 #endif
 #if SPEEDO_CAN_BENCH
 #include "speedo_can.h"
+#if !SPEEDO_CAN_CONTROL_BENCH
 static int64_t can_bench_start;
+#endif
 #elif SPEEDO_TELEMETRY_PREVIEW
 #include "speedo_preview.h"
 static speedo_preview_t preview;
@@ -34,8 +36,12 @@ static void gauge_timer(lv_timer_t *timer)
 #if SPEEDO_CAN_BENCH
     const int64_t now = esp_timer_get_time();
     speedo_view_t v = speedo_can_poll(now);
-    /* Bench alone alternates pages, fixed MAIN at startup; no remote controls. */
+#if SPEEDO_CAN_CONTROL_BENCH
+    ui_speedo_set_page(speedo_can_page() ? UI_SPEEDO_PAGE_BOOST : UI_SPEEDO_PAGE_MAIN);
+#else
+    /* Standalone CAN bench retains the previous automatic page rotation. */
     ui_speedo_set_page(((now-can_bench_start)/30000000)%2 ? UI_SPEEDO_PAGE_BOOST : UI_SPEEDO_PAGE_MAIN);
+#endif
     if(v.valid_mask & SPEEDO_VALID(SPEEDO_SPEED_MPH)) ui_speedo_set_speed((float)v.speed_mph);
     if(v.valid_mask & SPEEDO_VALID(SPEEDO_PRESSURE_PSI)) ui_speedo_set_pressure((float)v.pressure_psi);
     ui_speedo_set_distances(v.trip_mi,v.odo_mi);
@@ -82,7 +88,9 @@ void app_main(void)
     ui_init();
 #if SPEEDO_CAN_BENCH
     (void)speedo_can_init();
+#if !SPEEDO_CAN_CONTROL_BENCH
     can_bench_start=esp_timer_get_time();
+#endif
 #endif
 #if SPEEDO_TELEMETRY_PREVIEW || SPEEDO_CAN_BENCH
     /* No brief valid-looking zero at bench startup. */

@@ -2,6 +2,11 @@
 #include "speedo_dash.h"
 #include "driver/twai.h"
 #include "esp_log.h"
+#if SPEEDO_CAN_CONTROL_BENCH
+#include "dash_page_can.h"
+static unsigned remote_page;
+unsigned speedo_can_page(void){return remote_page;}
+#endif
 static const char *TAG="speedo_can";
 static speedo_dash_t rx;
 static bool ready,need_flush;
@@ -25,20 +30,39 @@ speedo_view_t speedo_can_poll(int64_t now){
  if(!ready)return (speedo_view_t){0};
  twai_status_info_t s;
  if(twai_get_status_info(&s)!=ESP_OK||s.state!=TWAI_STATE_RUNNING){
-  speedo_dash_invalidate(&rx);need_flush=true;return (speedo_view_t){0};
+  speedo_dash_invalidate(&rx);need_flush=true;
+#if SPEEDO_CAN_CONTROL_BENCH
+  remote_page=DASH_PAGE_ROAD;
+#endif
+  return (speedo_view_t){0};
  }
  if(need_flush||(last_poll&&now-last_poll>250000)||s.rx_missed_count!=missed||
     s.rx_overrun_count!=overrun||s.msgs_to_rx>32){
   /* No arrival timestamp in legacy driver: discard old queue rather than
    * making delayed records appear fresh after a scheduler stall/overflow. */
   need_flush=twai_clear_receive_queue()!=ESP_OK;
-  speedo_dash_invalidate(&rx);missed=s.rx_missed_count;overrun=s.rx_overrun_count;last_poll=now;
+  speedo_dash_invalidate(&rx);
+#if SPEEDO_CAN_CONTROL_BENCH
+  remote_page=DASH_PAGE_ROAD;
+#endif
+  missed=s.rx_missed_count;overrun=s.rx_overrun_count;last_poll=now;
   return (speedo_view_t){0};
  }
  last_poll=now;
  twai_message_t m;
- for(unsigned i=0;i<32&&twai_receive(&m,0)==ESP_OK;i++)
+ for(unsigned i=0;i<32&&twai_receive(&m,0)==ESP_OK;i++){
+#if SPEEDO_CAN_CONTROL_BENCH
+  if(m.identifier==DASH_PAGE_CMD_ID){
+   unsigned page;
+   if(dash_page_decode(m.identifier,m.extd,m.rtr,m.data_length_code,m.data,&page)){
+    if(remote_page!=page) ESP_LOGI(TAG,"BENCH page applied=%u seq=%u",page,(unsigned)m.data[6]);
+    remote_page=page;
+   }
+   continue;
+  }
+#endif
   speedo_dash_feed(&rx,m.identifier,m.extd,m.rtr,m.data_length_code,m.data,now);
+ }
  speedo_view_t v=speedo_input_view(&rx.input,now);
  if(now-last_log>=5000000){
   last_log=now;

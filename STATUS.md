@@ -1,5 +1,28 @@
 # SPEEDO status
 
+## 2026-12-23 · DASH CONTROL / SPEEDO CAN page bench
+
+Branch: feature/speedo-dash-control from a8dc76d (CAN bench).
+New shared contract docs/DASH_PAGE_CAN.md; original CAN1 telemetry unchanged.
+Opt-in bench only, ID 0x510 marker/version/target/page/reserved validation,
+absolute ROAD and VAC/BOOST. No TCU, ECU, remote brightness or other
+gauge commands; no changes to accounting, partition tables or flash config.
+Dash Control uses NO_ACK single-shot nonblocking requests only on user
+actions; no startup TX; label indicates unconfirmed submissions. Defaults
+requests ROAD and opens SPEEDO submenu. SPEEDO remains listen-only, fixed
+ROAD startup and remote selection with extra flag; normal demo and standalone
+CAN rotation retained. On receiver queue discontinuity/fault, reset ROAD.
+Waveshare 2.1 UART pins 43/44 verified in published schematic and interface
+mapping; USB-UART mux requires native USB and primary USB Serial/JTAG console.
+Disconnect Dash Control CAN at its boot/flash due to boot UART activity.
+Actual board revision, mux, bus signals and SDK build not verified.
+Host regression passed for both repositories: default startup/actions/demo,
+new bench callbacks/sender frames/failure cases, page parser malformed
+frames/queue reset, telemetry and existing cross-repo encoder/decoder tests.
+Host stubs do not validate firmware linkage or display appearance. ESP-IDF
+not available, no build/flash/touch/FPS or physical CAN traffic. Main untouched.
+See docs/DASH_PAGE_CAN.md for exact flags, wiring and bench checklist.
+
 ## 2026-12-23 · Dedicated dashboard CAN BENCH
 
 Branch `feature/speedo-can` from `c4c2a14ceb56b922dcff90c7b0a89820c05de16e`. Owner approved CAN1 dashboard,

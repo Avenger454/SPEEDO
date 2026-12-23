@@ -6,3 +6,7 @@
 #define SPEEDO_CAN_RX_GPIO 4
 bool speedo_can_init(void);
 speedo_view_t speedo_can_poll(int64_t now);
+
+#if SPEEDO_CAN_CONTROL_BENCH
+unsigned speedo_can_page(void);
+#endif

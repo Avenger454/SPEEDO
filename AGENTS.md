@@ -64,3 +64,16 @@ listen-only. SPEEDO CAN bench is opt-in, listen-only; preserve demo, preview,
 artwork and exact display configuration. No physical flash or traffic by
 this agent. Coordinate any new IDs/commands with affected repos; update
 status and run all peer host tests after changes.
+
+## 2026-12-23 — isolated DASH CONTROL / SPEEDO page integration
+
+Read docs/DASH_PAGE_CAN.md. Owner requested Dash Control integration.
+Only explicit build flags enable marked bench commands on CAN1: ID 0x510,
+target SPEEDO, absolute ROAD/BOOST only. Preserve normal preview/demo,
+screen artwork and startup sequencing. No TX to MS3/TCU; no remote
+brightness, trans mode, persistence or OTA. No claim of delivered commands
+without receiver evidence. Keep dash_page_can.h and DASH_PAGE_CAN.md
+byte-identical between the two repos. Original telemetry contract remains
+unchanged. Verify S3 UART mux and native USB console before wiring; keep
+CAN disconnected at controller boot/flash. Update STATUS, run host tests,
+and wait for owner hardware validation before merge.
