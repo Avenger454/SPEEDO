@@ -6,5 +6,6 @@ set(EXTRA_COMPONENT_DIRS
     ./components/bsp_extra
     )
 
+option(SPEEDO_TELEMETRY_PREVIEW "Local telemetry freshness preview (no CAN)" OFF)
 add_compile_options(-Wno-format)
 project(SPEEDO)

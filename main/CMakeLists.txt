@@ -3,6 +3,8 @@
 idf_component_register(
     SRCS
         "main.c"
+        "speedo_input.c"
+        "speedo_preview.c"
         "display_dsi_compat.c"
         "tach_ui/ui.c"
         "tach_ui/screens/ui_Screen1.c"
@@ -24,3 +26,8 @@ target_link_libraries(${COMPONENT_LIB} INTERFACE
     "-Wl,--wrap=esp_lcd_new_dsi_bus"
     "-Wl,--undefined=__wrap_esp_lcd_new_dsi_bus"
 )
+
+# Opt-in local fixture; the approved demo is the default.
+if(SPEEDO_TELEMETRY_PREVIEW)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE SPEEDO_TELEMETRY_PREVIEW=1)
+endif()

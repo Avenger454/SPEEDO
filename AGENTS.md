@@ -38,3 +38,16 @@ ui_speedo_set_speed takes float MPH. Keep needle precision independent of the
 rounded central digits; do not restore the integer-readout early-return that
 previously limited MAIN demo needle updates. Preserve pixel-endpoint caching
 and test MAIN/BOOST page restoration. Report FPS changes only from measurements.
+
+## Telemetry integration branch
+
+On `feature/speedo-telemetry`, preserve the approved default demo and use
+`SPEEDO_TELEMETRY_PREVIEW=ON` only to exercise transport-independent local
+fixtures. Read [Gateway telemetry handoff](docs/GATEWAY_TELEMETRY_HANDOFF.md).
+Independently track normalized input freshness; never equate missing values
+with zero or use fixture distances as authoritative mileage. Gateway owns
+source selection and persistent accounting. Do not restore vendor decoders.
+Actual CAN IDs, P4 pins, Gateway TX, remote page controls and bench/live
+wire rules require coordination and owner confirmation. Preserve all default
+demo styling, needle precision and existing display/BSP setup. Run host
+regression including preview expiry and UI flag tests; update STATUS.md.

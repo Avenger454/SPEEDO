@@ -37,6 +37,8 @@ void ui_speedo_set_pressure(float gauge_psi);
 /* Fractional MPH drives the needle; central digits remain rounded integers. */
 void ui_speedo_set_speed(float mph);
 void ui_speedo_set_distances(double trip_miles, double odo_miles);
+/* Local telemetry preview only; mask uses speedo_input.h. */
+void ui_speedo_set_preview_state(unsigned valid_mask);
 
 // CUSTOM VARIABLES
 

@@ -8,16 +8,31 @@
 #include "ui.h"
 #include "esp_timer.h"
 
-/* Demo remains the only implemented source. No peripheral acquisition or
- * persistent mileage is initialized. Add a reviewed Gateway receiver separately. */
-#define GAUGE_DEMO_MODE 1
-#if GAUGE_DEMO_MODE != 1
-#error "Live Gateway input is not implemented in this cleanup branch"
+/* Default is the validated demo. The opt-in local preview exercises the
+ * same normalized values/freshness API a future transport will feed.
+ * There is no vehicle acquisition or persistent mileage in either mode. */
+#ifndef SPEEDO_TELEMETRY_PREVIEW
+#define SPEEDO_TELEMETRY_PREVIEW 0
 #endif
+#if SPEEDO_TELEMETRY_PREVIEW
+#include "speedo_preview.h"
+static speedo_preview_t preview;
+#endif
+#define GAUGE_DEMO_MODE (!SPEEDO_TELEMETRY_PREVIEW)
 
 static void gauge_timer(lv_timer_t *timer)
 {
     (void)timer;
+#if SPEEDO_TELEMETRY_PREVIEW
+    speedo_preview_view_t p = speedo_preview_step(&preview, esp_timer_get_time());
+    ui_speedo_set_page(p.boost_page ? UI_SPEEDO_PAGE_BOOST : UI_SPEEDO_PAGE_MAIN);
+    if(p.view.valid_mask & SPEEDO_VALID(SPEEDO_SPEED_MPH))
+        ui_speedo_set_speed((float)p.view.speed_mph);
+    if(p.view.valid_mask & SPEEDO_VALID(SPEEDO_PRESSURE_PSI))
+        ui_speedo_set_pressure((float)p.view.pressure_psi);
+    ui_speedo_set_distances(p.view.trip_mi, p.view.odo_mi);
+    ui_speedo_set_preview_state(p.view.valid_mask);
+#else
     // Demo alternates pages every 30 seconds; production always starts MAIN.
     const int64_t demo_ms = esp_timer_get_time() / 1000;
     ui_speedo_set_page((demo_ms / 30000) % 2 ? UI_SPEEDO_PAGE_BOOST : UI_SPEEDO_PAGE_MAIN);
@@ -30,6 +45,7 @@ static void gauge_timer(lv_timer_t *timer)
     ui_speedo_set_pressure(pressure_scale < 0 ? pressure_scale / 2.03602f : pressure_scale);
     // Display-only examples: never add demo distance to the saved odometer.
     ui_speedo_set_distances(123.4, 4532.0);
+#endif
 }
 
 void app_main(void)
@@ -47,6 +63,10 @@ void app_main(void)
     (void)bsp_display_start_with_config(&cfg);
 
     ui_init();
+#if SPEEDO_TELEMETRY_PREVIEW
+    /* No brief valid-looking zero at preview startup. */
+    ui_speedo_set_preview_state(0);
+#endif
     lv_timer_create(gauge_timer, 10, NULL);
 
     bsp_display_backlight_off();

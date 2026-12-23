@@ -1,5 +1,40 @@
 # SPEEDO status
 
+## 2026-12-23 · SPEEDO telemetry input preparation
+
+Branch `feature/speedo-telemetry`, from user-accepted cleanup
+`0da807e0892f3c84638789f18ed13bdb6722df87` (main is older).
+Added a transport-independent normalized RAM-only speed/pressure/trip/odo
+model with independent 500 ms or 2000 ms expiry and invalidation, and an
+opt-in 40 s local preview using the real gauge callback. The default
+30-second demo and approved fractional needle geometry remain intact.
+Preview alone adds an amber BENCH/missing-field label and hides unavailable
+digits/needles; preserves page selection and recovery. No local mileage
+calculation, saved records, raw ECU decoding or vehicle control.
+
+Reviewed Gateway V0.8.1 contract and DashControl cleanup status. Existing
+Drive CAN registry still lists the retired RS485 plan; no accepted gauge
+CAN IDs or confirmed P4 wiring. No particular Gateway bus or pins assumed.
+[Handoff proposal](docs/GATEWAY_TELEMETRY_HANDOFF.md) records candidate units,
+message layout and open decisions, without defining on-wire IDs or touching
+Gateway TX or control repositories. User confirmation requested for bus and
+P4 wiring. Actual transport deferred until coordination.
+
+Host validation in Linux: original 120001-timestamp demo/startup regression
+and exact fractional speed setter passed; new C tests passed for independent
+expiry, zero, signed values, rejected timestamps/nonfinite values, source
+reset, two complete preview loops, fake app startup and extracted actual
+renderer visibility/page restoration/cache behavior. All warnings-as-errors
+checks passed. No physical pixels, font coverage/placement, FPS/CPU,
+hardware wiring, or ESP-IDF linkage validated. ESP-IDF unavailable; no flash.
+No artwork, fonts, DSI compatibility, BSP or sdkconfig files changed.
+
+Next: build existing demo and optional preview locally; verify missing
+readings and recoveries, layout and MAIN/BOOST performance. Confirm bus,
+GPIOs and coordinated dashboard wire contract before adding a CAN receiver
+and isolated simulator sender. Keep main and cleanup unchanged.
+
+
 ## 2026-12-18 · User confirmed matching page FPS
 
 After the fractional-MPH needle change, the user reports “fps now matches boost”.

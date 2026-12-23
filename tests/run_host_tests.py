@@ -17,3 +17,19 @@ with tempfile.TemporaryDirectory() as work:
  exe=work/"test_speed_setter"
  subprocess.run([os.environ.get("CC","cc"),"-std=c11","-Wall","-Wextra","-Werror","-I",str(work),str(root/"tests/test_speed_setter.c"),"-lm","-o",str(exe)],check=True)
  subprocess.run([str(exe)],check=True)
+
+with tempfile.TemporaryDirectory() as work:
+ work=pathlib.Path(work)
+ cc=os.environ.get("CC","cc")
+ flags=[cc,"-std=c11","-Wall","-Wextra","-Werror","-I",str(root/"main")]
+ sources=[str(root/"main/speedo_input.c"),str(root/"main/speedo_preview.c")]
+ for name in ("test_input","test_preview_startup"):
+  exe=work/name
+  subprocess.run(flags+["-I",str(root/"tests/stubs"),str(root/f"tests/{name}.c")]+sources+["-lm","-o",str(exe)],check=True)
+  subprocess.run([str(exe)],check=True)
+ start=source.index("void ui_speedo_set_preview_state(")
+ end=source.index("\n/* Retained for existing legacy tach-task linkage",start)
+ (work/"preview_visibility_under_test.h").write_text(source[start:end])
+ exe=work/"test_preview_visibility"
+ subprocess.run(flags+["-I",str(work),str(root/"tests/test_preview_visibility.c"),"-o",str(exe)],check=True)
+ subprocess.run([str(exe)],check=True)

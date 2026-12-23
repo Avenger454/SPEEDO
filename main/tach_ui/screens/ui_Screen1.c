@@ -1,6 +1,7 @@
 #include "../ui.h"
 #include <math.h>
 #include <stdio.h>
+#include "speedo_input.h"
 
 extern const uint8_t face_start[] asm("_binary_speedo_face_rgb565_start");
 extern const uint8_t boost_face_start[] asm("_binary_boost_face_rgb565_start");
@@ -31,6 +32,10 @@ static int last_speed = -1;
 static double last_trip = -1, last_odo = -1;
 static lv_point_t pointer_points[2], last_screen_points[2];
 static bool pointer_position_valid;
+/* Allocated only by the opt-in local preview, never by the ordinary demo. */
+static lv_obj_t *preview_status;
+static unsigned preview_last_mask;
+static ui_speedo_page_t preview_last_page;
 
 static lv_obj_t *black_panel(int x, int y, int width, int height)
 {
@@ -331,6 +336,54 @@ void ui_speedo_set_distances(double trip_miles, double odo_miles)
     }
 }
 
+/* The active page may change even if validity does not. Reapply visibility
+ * once on that transition, not on each 10 ms timer tick. */
+void ui_speedo_set_preview_state(unsigned valid_mask)
+{
+    if(!ui_Screen1 || !ui_label_mph_value || !ui_rpm_arc) return;
+    valid_mask &= SPEEDO_ALL_VALID;
+    bool changed = !preview_status || valid_mask != preview_last_mask ||
+                   active_page != preview_last_page;
+    if(!changed) return;
+    if(!preview_status) {
+        preview_status = lv_label_create(ui_Screen1);
+        lv_obj_set_style_text_font(preview_status, &lv_font_montserrat_20, 0);
+        lv_obj_set_style_text_color(preview_status, lv_color_hex(0xFFBF00), 0);
+        lv_obj_set_style_bg_color(preview_status, lv_color_black(), 0);
+        lv_obj_set_style_bg_opa(preview_status, LV_OPA_COVER, 0);
+        lv_obj_clear_flag(preview_status, LV_OBJ_FLAG_CLICKABLE);
+    }
+    bool speed = valid_mask & SPEEDO_VALID(SPEEDO_SPEED_MPH);
+    bool pressure = valid_mask & SPEEDO_VALID(SPEEDO_PRESSURE_PSI);
+    bool trip = valid_mask & SPEEDO_VALID(SPEEDO_TRIP_MI);
+    bool odo = valid_mask & SPEEDO_VALID(SPEEDO_ODO_MI);
+    bool boost = active_page == UI_SPEEDO_PAGE_BOOST;
+    if(speed) lv_obj_clear_flag(ui_label_mph_value, LV_OBJ_FLAG_HIDDEN);
+    else lv_obj_add_flag(ui_label_mph_value, LV_OBJ_FLAG_HIDDEN);
+    if(boost ? pressure : speed) lv_obj_clear_flag(ui_rpm_arc, LV_OBJ_FLAG_HIDDEN);
+    else lv_obj_add_flag(ui_rpm_arc, LV_OBJ_FLAG_HIDDEN);
+    if(trip_label) {
+        if(trip) lv_obj_clear_flag(trip_label, LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(trip_label, LV_OBJ_FLAG_HIDDEN);
+    }
+    if(ui_label_odometer_value) {
+        if(odo) lv_obj_clear_flag(ui_label_odometer_value, LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(ui_label_odometer_value, LV_OBJ_FLAG_HIDDEN);
+    }
+    /* A missing reading is explicitly flagged, never shown as 0 or retained
+     * stale digits. Status only exists on the preview build. */
+    char status[96];
+    snprintf(status, sizeof(status), "BENCH%s%s%s%s",
+        speed ? "" : " | NO SPEED",
+        boost && !pressure ? " | NO BOOST" : "",
+        !boost && !trip ? " | NO TRIP" : "",
+        !boost && !odo ? " | NO ODO" : "");
+    lv_label_set_text(preview_status, status);
+    lv_obj_align(preview_status, LV_ALIGN_TOP_MID, 0, 250);
+    preview_last_mask = valid_mask;
+    preview_last_page = active_page;
+}
+
 /* Retained for existing legacy tach-task linkage only. */
 void ui_tach_set_rpm(int rpm) { (void)rpm; }
 void ui_tach_set_gear(int gear) { (void)gear; }
@@ -344,4 +397,5 @@ void ui_Screen1_screen_destroy(void)
     for(unsigned i = 0; i < 2; ++i) pages[i] = (speedo_page_widgets_t){0};
     last_speed = -1;
     pointer_position_valid = false;
+    preview_status = NULL;
 }

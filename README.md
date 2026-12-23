@@ -1,13 +1,13 @@
 # SPEEDO display application
 
-This branch cleans SPEEDO into a standalone display/demo application for the
+The accepted cleanup baseline makes SPEEDO a standalone display/demo application for the
 1991 Firebird. It retains the existing 720 x 720 speed and vacuum/boost pages,
 red needles, fonts, backgrounds, digital values and LVGL performance overlay.
 The frozen `Avenger454/Base-4Inch` repository is not changed.
 
 ## Current behavior
 
-`GAUGE_DEMO_MODE=1` remains enabled in `main/main.c`:
+The default build remains the approved demo (`GAUGE_DEMO_MODE=1`):
 
 - Speed sweeps 0 to 80 to 0 over 30 seconds. The MAIN needle uses fractional
   MPH; the central readout retains nearest-integer MPH and unchanged-text skips.
@@ -18,8 +18,9 @@ The frozen `Avenger454/Base-4Inch` repository is not changed.
 
 All readings are display-only examples. No CAN, sensor ADC, tach interrupt,
 GPS, UART forwarding, lap timing, NVS mileage or odometer save task starts.
-Demo distances are never persisted. Setting demo mode to zero deliberately
-fails compilation until a reviewed Gateway input path is implemented.
+Demo distances are never persisted. A separately selected local telemetry
+preview now exercises normalized input validity; actual Gateway CAN input
+remains pending the agreed transport. Neither build starts a CAN driver.
 
 ## Build and visual check
 
@@ -64,3 +65,29 @@ Future integration should consume verified Gateway display data. No new CAN or
 Gateway-to-gauge protocol is defined here. Receiver validity, stale indications,
 units, page control and authoritative trip/odometer ownership must be agreed
 before adding live mode. See STATUS.md and AGENTS.md for the handoff.
+
+## Opt-in telemetry preview
+
+`feature/speedo-telemetry` starts from the user-validated cleanup branch, not
+the older main. Build in the existing ESP-IDF 5.5.6/P4 environment:
+
+```
+idf.py -D SPEEDO_TELEMETRY_PREVIEW=ON build
+```
+
+The existing MAIN/BOOST visuals receive fractional MPH, signed gauge PSI,
+absolute trip and odometer samples through a normalized RAM-only input model.
+A BENCH label identifies this local fixture. Signals go missing and recover
+independently over a 40-second cycle. Missing values hide their respective
+digits/needle; no stale values are presented as zero. No wires are needed.
+To return to the original demo explicitly set the CMake option OFF:
+
+```
+idf.py -D SPEEDO_TELEMETRY_PREVIEW=OFF build
+```
+
+See [Gateway telemetry handoff](docs/GATEWAY_TELEMETRY_HANDOFF.md) for
+phase timings, validity assumptions and the outstanding CAN decisions.
+No actual CAN IDs, GPIO assignments, page-control transport or real accounting
+are implemented. Both baseline and preview host tests run via the same
+`python tests/run_host_tests.py`. ESP-IDF and physical visual tests remain pending.
