@@ -1,5 +1,8 @@
 # SPEEDO display application
 
+The main bench baseline includes optional CAN telemetry and page control.
+The next development phase is 0.9.0. See STATUS.md for the tested setup.
+
 The accepted cleanup baseline makes SPEEDO a standalone display/demo application for the
 1991 Firebird. It retains the existing 720 x 720 speed and vacuum/boost pages,
 red needles, fonts, backgrounds, digital values and LVGL performance overlay.
